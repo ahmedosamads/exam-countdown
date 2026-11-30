@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Countdown</title>
+<style>
+:root{--bg:#0f1220;--card:#181c2f;--tx:#e8eaf6;--mu:#8b90b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:16px;max-width:900px;margin:auto}
+h1{font-size:20px;margin:4px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.strip{display:flex;overflow-x:auto;gap:4px;padding:8px 2px 12px;scroll-snap-type:x proximity}
+.day{flex:0 0 46px;text-align:center;background:var(--card);border-radius:10px;padding:6px 0;font-size:11px;color:var(--mu);scroll-snap-align:center;border:2px solid transparent}
+.day b{display:block;font-size:16px;color:var(--tx)}.day.m{margin-left:10px}
+.day.today{border-color:#fff}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;border-left:6px solid var(--c)}
+.card h2{font-size:16px;margin:0}.dt{color:var(--mu);font-size:12px;margin:2px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.grid div{background:#0f1220;border-radius:10px;padding:8px 0}
+.grid b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.grid span{font-size:10px;color:var(--mu);text-transform:uppercase}
+.st{font-size:12px;color:var(--c);margin-bottom:6px;font-weight:600}
+</style></head><body>
+<h1>Exam Countdown</h1><div class="sub">Grade 10 STEM · Cairo time · <span id="now"></span></div>
+<div class="strip" id="strip"></div><div id="cards"></div>
+<script>
+const P=[
+["Experimental exhibition + Make Up","2026-12-06","2026-12-10","#4fc3f7"],
+["Exhibition","2026-12-13","2026-12-17","#ba68c8"],
+["Practical exams","2026-12-27","2026-12-31","#ffb74d"],
+["1st Term Exams","2027-01-10","2027-01-14","#ef5350"],
+["Holiday","2027-01-19","2027-01-19","#81c784"],
+["Mid-year break","2027-01-22","2027-02-05","#4db6ac"]];
+const S=d=>new Date(d+"T00:00:00+02:00").getTime();
+const E=d=>S(d)+864e5;
+const fmt=d=>new Date(S(d)).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Africa/Cairo"});
+const z=n=>String(n).padStart(2,"0");
+function cairoDate(t){return new Date(t).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})}
+const strip=document.getElementById("strip");
+let t0=S("2026-12-01"),today=cairoDate(Date.now());
+for(let t=t0;t<=S("2027-02-07");t+=864e5){const ds=cairoDate(t+36e5);const p=P.find(p=>t>=S(p[1])&&t<E(p[2]));
+const d=document.createElement("div");d.className="day"+(ds===today?" today":"")+(ds.endsWith("-01")?" m":"");d.id="d"+ds;
+d.innerHTML=new Date(t+36e5).toLocaleDateString("en-GB",{weekday:"short",timeZone:"Africa/Cairo"})+"<b>"+ +ds.slice(8)+"</b>"+new Date(t+36e5).toLocaleDateString("en-GB",{month:"short",timeZone:"Africa/Cairo"});
+if(p){d.style.background=p[3]+"55";d.style.color="#fff"}strip.appendChild(d)}
+const cards=document.getElementById("cards");
+P.forEach((p,i)=>{const c=document.createElement("div");c.className="card";c.style.setProperty("--c",p[3]);
+c.innerHTML=`<h2>${p[0]}</h2><div class="dt">${p[1]==p[2]?fmt(p[1]):fmt(p[1])+" – "+fmt(p[2])}</div><div class="st" id="s${i}"></div><div class="grid"><div><b id="w${i}"></b><span>weeks</span></div><div><b id="D${i}"></b><span>days</span></div><div><b id="h${i}"></b><span>hours</span></div><div><b id="m${i}"></b><span>min</span></div><div><b id="x${i}"></b><span>sec</span></div></div>`;cards.appendChild(c)});
+function tick(){const n=Date.now();document.getElementById("now").textContent=new Date(n).toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo"});
+P.forEach((p,i)=>{let target=S(p[1]),lab="Starts in";
+if(n>=E(p[2])){lab="Finished";target=n}else if(n>=target){lab="Happening now · ends in";target=E(p[2])}
+let s=Math.max(0,Math.floor((target-n)/1000));
+const v=[Math.floor(s/604800),Math.floor(s%604800/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+["w","D","h","m","x"].forEach((k,j)=>document.getElementById(k+i).textContent=z(v[j]));
+document.getElementById("s"+i).textContent=lab})}
+tick();setInterval(tick,1000);
+const td=document.getElementById("d"+today);if(td)strip.scrollLeft=td.offsetLeft-20;
+</script></body></html>
