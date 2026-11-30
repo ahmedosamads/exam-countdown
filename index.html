@@ -25,8 +25,7 @@ const P=[
 ["Exhibition","2026-12-13","2026-12-17","#ba68c8"],
 ["Practical exams","2026-12-27","2026-12-31","#ffb74d"],
 ["1st Term Exams","2027-01-10","2027-01-14","#ef5350"],
-["Holiday","2027-01-19","2027-01-19","#81c784"],
-["Mid-year break","2027-01-22","2027-02-05","#4db6ac"]];
+];
 const S=d=>new Date(d+"T00:00:00+02:00").getTime();
 const E=d=>S(d)+864e5;
 const fmt=d=>new Date(S(d)).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Africa/Cairo"});
